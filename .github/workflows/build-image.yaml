@@ -1,0 +1,71 @@
+name: Build Image for public
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "main"
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+
+jobs:
+  build:
+    name: Build image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        component:
+          - autoconnect
+          - autoendpoint
+        features:
+          - redis
+          - postgres
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-tags: true
+          filter: "blob:none"
+          fetch-depth: 0
+
+      - name: Generate container meta
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: |
+            ghcr.io/${{ github.repository }}/${{ matrix.component }}
+          tags: |
+            type=raw,value=latest,enable=${{ matrix.features == 'redis' }}
+            type=semver,pattern={{version}},enable=${{ matrix.features == 'redis' }}
+            type=semver,pattern={{major}}.{{minor}},enable=${{ matrix.features == 'redis' }}
+            type=semver,pattern={{major}},enable=${{ matrix.features == 'redis' }}
+            type=raw,value=latest-${{ matrix.features }}
+            type=semver,pattern={{version}}-${{ matrix.features }}
+            type=semver,pattern={{major}}.{{minor}}-${{ matrix.features }}
+            type=semver,pattern={{major}}-${{ matrix.features }}
+
+      - name: Build image
+        uses: redhat-actions/buildah-build@v3
+        id: build-image
+        with:
+          oci: true
+          build-args: |
+            BUILD_ARGS=${{ matrix.features == 'redis' && '--no-default-features --features redis,reliable_report' || format('--no-default-features --features {0}', matrix.features) }}
+            CRATE=${{ matrix.component }}
+            BINARY=${{ matrix.component }}
+          image: ${{ matrix.component }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          containerfiles: ./Dockerfile
+
+      - name: Push to ghcr.io
+        id: push-to-ghcr
+        uses: redhat-actions/push-to-registry@v3
+        with:
+          image: ${{ steps.build-image.outputs.image }}
+          tags: ${{ steps.build-image.outputs.tags }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
