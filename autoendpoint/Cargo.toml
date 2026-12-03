@@ -21,7 +21,7 @@ docopt.workspace = true
 fernet.workspace = true
 futures.workspace = true
 hex.workspace = true
-jsonwebtoken = {version="10.3.0", features=["rust_crypto"]}
+jsonwebtoken = {version="12.0.0", features=["rust_crypto"]}
 lazy_static.workspace = true
 mimalloc.workspace = true
 openssl.workspace = true
