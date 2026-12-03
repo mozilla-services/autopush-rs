@@ -14,11 +14,9 @@ resolver = "2"
 [workspace.package]
 version = "1.86.0"
 authors = [
-    "Ben Bangert <ben@groovie.org>",
-    "JR Conlin <jrconlin@mozilla.com>",
+    "Kat Schelonka <kschelonka@mozilla.com>",
+    "Bastian Gruber <bgruber@mozilla.com>",
     "Phil Jenvey <pjenvey@underboss.org>",
-    "Alex Crichton <alex@alexcrichton.com>",
-    "Mark Drobnak <mdrobnak@mozilla.com>",
 ]
 edition = "2024"
 rust-version = "1.100.0"
