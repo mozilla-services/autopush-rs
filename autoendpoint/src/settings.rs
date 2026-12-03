@@ -173,7 +173,7 @@ impl Settings {
                 // Configuration errors are not very sysop friendly, Try to make them
                 // a bit more 3AM useful.
                 ConfigError::Message(error_msg) => {
-                    println!("Bad configuration: {:?}", &error_msg);
+                    println!("Bad configuration: {:?}", error_msg);
                     println!("Please set in config file or use environment variable.");
                     println!(
                         "For example to set `database_url` use env var `{}_DATABASE_URL`\n",

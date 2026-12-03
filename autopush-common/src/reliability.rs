@@ -990,7 +990,7 @@ mod tests {
         let db = crate::db::mock::MockDbClient::new();
         let test_id = format!("TEST_VALUE_{}", Uuid::new_v4());
         let new = ReliabilityState::Accepted;
-        let key = format!("{}#{}", &test_id, &new);
+        let key = format!("{}#{}", test_id, new);
         let expr = 1;
         let metrics = Arc::new(StatsdClient::builder("", cadence::NopMetricSink).build());
 

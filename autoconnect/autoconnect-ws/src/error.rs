@@ -73,7 +73,7 @@ impl WSError {
 impl ReportableError for WSError {
     fn reportable_source(&self) -> Option<&(dyn ReportableError + 'static)> {
         match &self.kind {
-            WSErrorKind::SM(e) => Some(e),
+            WSErrorKind::SM(e) => Some(e.as_ref()),
             _ => None,
         }
     }
@@ -98,8 +98,10 @@ impl ReportableError for WSError {
 
 #[derive(Debug, strum::AsRefStr, thiserror::Error)]
 pub enum WSErrorKind {
+    // Boxed: SMError holds its own kind and backtrace, and inlining it makes
+    // every `Result<_, WSError>` large (clippy::result_large_err)
     #[error("State error: {0}")]
-    SM(#[from] SMError),
+    SM(#[source] Box<SMError>),
 
     #[error("Couldn't parse WebSocket message JSON: {0}")]
     Json(#[from] serde_json::Error),
@@ -124,6 +126,12 @@ pub enum WSErrorKind {
 
     #[error("ClientRegistry unexpectedly disconnected")]
     RegistryDisconnected,
+}
+
+impl From<SMError> for WSErrorKind {
+    fn from(e: SMError) -> Self {
+        Self::SM(Box::new(e))
+    }
 }
 
 impl WSErrorKind {
@@ -154,12 +162,12 @@ mod tests {
     use autoconnect_ws_sm::__test_sm_reqwest_error;
     use autopush_common::{db::error::DbError, sentry::event_from_error};
 
-    use super::{WSError, WSErrorKind};
+    use super::{SMError, WSError, WSErrorKind};
 
     #[actix_web::test]
     async fn sentry_event() {
         // A chain of errors: WSError -> SMError -> reqwest::Error -> BadScheme
-        let e: WSError = WSErrorKind::SM(__test_sm_reqwest_error().await).into();
+        let e: WSError = WSErrorKind::from(__test_sm_reqwest_error().await).into();
         let event = event_from_error(&e);
         assert_eq!(event.exception.len(), 4);
 
@@ -180,7 +188,7 @@ mod tests {
     fn sentry_event_with_extras() {
         // A chain of errors: WSError -> SMError -> ac::DbError
         let dbe = DbError::Integrity("foo".to_owned(), Some("bar".to_owned()));
-        let e: WSError = WSErrorKind::SM(dbe.into()).into();
+        let e: WSError = WSErrorKind::from(SMError::from(dbe)).into();
         let event = event_from_error(&e);
         assert_eq!(event.exception.len(), 3);
         assert_eq!(event.exception[0].ty, "Integrity");

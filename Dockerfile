@@ -1,6 +1,6 @@
 # NOTE: Ensure builder's Rust version matches CI's in .circleci/config.yml
 # RUST_VER
-FROM rust:1.96-bookworm AS builder
+FROM rust:1.100-bookworm AS builder
 ENV PATH=$PATH:/root/.cargo/bin
 
 # cmake is required for grpcio & google-cloud-rust
