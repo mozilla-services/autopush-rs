@@ -46,7 +46,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .and_then(|d| d.deserialize())
         .unwrap_or_else(|e| e.exit());
     let settings = settings::Settings::with_env_and_config_file(&args.flag_config)?;
-    let host_port = format!("{}:{}", &settings.host, &settings.port);
+    let host_port = format!("{}:{}", settings.host, settings.port);
     logging::init_logging(
         !settings.human_logs,
         settings.log_chan_size,

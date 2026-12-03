@@ -2398,7 +2398,7 @@ mod tests {
         let b = b"\xe2\x80\xb3";
         assert_eq!(escape_bytes(b), b.to_vec());
         // clippy::octal-escapes rightly discourages this ("\022") in a byte literal
-        let b = [b'f', b'o', b'\0', b'2', b'2', b'o'];
+        let b = *b"fo\x0022o";
         assert_eq!(escape_bytes(&b), b"fo\\x0022o".to_vec());
         let b = b"\xc0";
         assert_eq!(escape_bytes(b), b.to_vec());

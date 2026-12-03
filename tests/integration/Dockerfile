@@ -6,7 +6,7 @@
 # Pull in the version of cargo-chef we plan to use, so that all the below steps
 # use a consistent set of versions.
 # RUST_VER
-FROM lukemathwalker/cargo-chef:0.1.77-rust-1.96-slim-bookworm AS chef
+FROM lukemathwalker/cargo-chef:0.1.78-rust-1.100-slim-bookworm AS chef
 WORKDIR /app
 # Set here so `cacher` and `builder` share them (differing values would change
 # every fingerprint). Incremental data is useless in a one-shot build, and full
