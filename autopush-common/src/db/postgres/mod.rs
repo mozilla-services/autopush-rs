@@ -543,7 +543,7 @@ impl DbClient for PgClientImpl {
                     data=EXCLUDED.data,
                     sortkey_timestamp=EXCLUDED.sortkey_timestamp,
                     headers=EXCLUDED.headers",
-            tablename = &self.message_table(),
+            tablename = self.message_table(),
             fields = fields.join(","),
             inputs = inputs.join(",")
         );
@@ -672,7 +672,7 @@ impl DbClient for PgClientImpl {
         let mut query_builder: sqlx::QueryBuilder<sqlx::Postgres> =
             sqlx::QueryBuilder::new(format!(
                 "INSERT INTO {tablename} ({field_names}) ",
-                tablename = &self.message_table(),
+                tablename = self.message_table(),
             ));
         // `query` is provided by `push_values` to bind parameters for each row
         query_builder.push_values(msg_params.iter(), |mut query, mp| {
@@ -728,7 +728,7 @@ impl DbClient for PgClientImpl {
              WHERE uaid=$1 AND expiry >= $2 AND (topic IS NOT NULL AND topic != '')
              ORDER BY timestamp DESC
              LIMIT $3",
-            tablename = &self.message_table(),
+            tablename = self.message_table(),
         )))
         .bind(uaid.simple().to_string())
         .bind(util::sec_since_epoch() as i64)
@@ -856,7 +856,7 @@ impl DbClient for PgClientImpl {
         // Try to garbage collect old messages first.
         sqlx::query(AssertSqlSafe(format!(
             "DELETE FROM {} WHERE uaid = $1 and expiry < $2",
-            &self.message_table()
+            self.message_table()
         )))
         .bind(uaid.simple().to_string())
         .bind(util::sec_since_epoch() as i64)
@@ -866,7 +866,7 @@ impl DbClient for PgClientImpl {
         // Now, delete messages that we've already delivered.
         sqlx::query(AssertSqlSafe(format!(
             "DELETE FROM {} WHERE uaid = $1 AND timestamp IS NOT NULL AND timestamp < $2",
-            &self.message_table()
+            self.message_table()
         )))
         .bind(uaid.simple().to_string())
         .bind(timestamp as i64)

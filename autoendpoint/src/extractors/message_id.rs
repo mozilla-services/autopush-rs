@@ -53,8 +53,8 @@ impl MessageId {
             } => format!(
                 "{}:{}:{}:{}",
                 TOPIC_NOTIFICATION_PREFIX,
-                &uaid.as_simple(),
-                &channel_id.as_simple(),
+                uaid.as_simple(),
+                channel_id.as_simple(),
                 topic
             ),
             MessageId::WithoutTopic {

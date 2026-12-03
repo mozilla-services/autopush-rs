@@ -135,9 +135,9 @@ mod test {
         let auth_keys = ["HJVPy4ZwF4Yz_JdvXTL8hRcwIhv742vC60Tg5Ycrvw8=".to_owned()].to_vec();
         let token = AuthorizationCheck::generate_token(auth_keys.first().unwrap(), &uaid).unwrap();
 
-        assert!(get_token_from_auth_header(&format!("bearer {}", &token)).is_some());
-        assert!(get_token_from_auth_header(&format!("webpush {}", &token)).is_some());
-        assert!(get_token_from_auth_header(&format!("random {}", &token)).is_none());
+        assert!(get_token_from_auth_header(&format!("bearer {}", token)).is_some());
+        assert!(get_token_from_auth_header(&format!("webpush {}", token)).is_some());
+        assert!(get_token_from_auth_header(&format!("random {}", token)).is_none());
         Ok(())
     }
 }
