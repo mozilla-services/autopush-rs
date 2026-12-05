@@ -141,6 +141,7 @@ environment used by Firefox/FirefoxOS.
 
 * [Glossary](glossary.md)
 * [Why rust?](rust.md)
+* [Lore of Autopush](lore.md)
 
 ## License
 
