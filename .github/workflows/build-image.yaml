@@ -36,15 +36,20 @@ jobs:
         with:
           images: |
             ghcr.io/${{ github.repository }}/${{ matrix.component }}
+          flavor: |
+            latest=false
           tags: |
-            type=raw,value=latest,enable=${{ matrix.features == 'redis' }}
+            type=raw,value=latest,enable=${{ github.ref_type == 'tag' && matrix.features == 'redis' }}
             type=semver,pattern={{version}},enable=${{ matrix.features == 'redis' }}
             type=semver,pattern={{major}}.{{minor}},enable=${{ matrix.features == 'redis' }}
             type=semver,pattern={{major}},enable=${{ matrix.features == 'redis' }}
-            type=raw,value=latest-${{ matrix.features }}
+            type=raw,value=latest-${{ matrix.features }},enable=${{ github.ref_type == 'tag' }}
             type=semver,pattern={{version}}-${{ matrix.features }}
             type=semver,pattern={{major}}.{{minor}}-${{ matrix.features }}
             type=semver,pattern={{major}}-${{ matrix.features }}
+            type=raw,value=edge,enable=${{ github.ref == 'refs/heads/main' && matrix.features == 'redis' }}
+            type=raw,value=edge-${{ matrix.features }},enable=${{ github.ref == 'refs/heads/main' }}
+            type=sha,suffix=-${{ matrix.features }}
 
       - name: Build image
         uses: redhat-actions/buildah-build@v3
