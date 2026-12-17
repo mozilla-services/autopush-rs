@@ -30,6 +30,17 @@ jobs:
           filter: "blob:none"
           fetch-depth: 0
 
+      - name: Create version.json
+        run: |
+          jq -n '
+            (env.GITHUB_SERVER_URL + "/" + env.GITHUB_REPOSITORY) as $source |
+            {
+              commit: env.GITHUB_SHA,
+              version: env.GITHUB_REF_NAME,
+              source: $source,
+              build: ($source + "/actions/runs/" + env.GITHUB_RUN_ID)
+            }' > version.json
+
       - name: Generate container meta
         id: meta
         uses: docker/metadata-action@v6
