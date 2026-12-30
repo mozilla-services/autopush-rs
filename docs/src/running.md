@@ -72,12 +72,12 @@ both of the Autopush daemons. To generate one with the docker image:
 $ make gen-key
 [...]
 # Crypto Keys:
-AUTOCONNECT__CRYPTO_KEY="_4H...yQ="
-AUTOEND__CRYPTO_KEY="_4H...yQ="
+AUTOCONNECT__CRYPTO_KEY=[_4H...yQ=]
+AUTOEND__CRYPTO_KEYS=[_4H...yQ=]
 
 
 # Auth Key:
-AUTOEND__AUTH_KEYS=["63-...8A="]
+AUTOEND__AUTH_KEYS=[63-...8A=]
 
 ```
 
